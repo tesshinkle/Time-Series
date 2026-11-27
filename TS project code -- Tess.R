@@ -18,10 +18,10 @@ ts_wool = ts(ts_wool)
 
 ts_wool <- ts(ts_wool, start = c(2010, 1), frequency = 12)
 
-plot(ts_wool)
+plot(ts_wool, ylab = "Total Weight", main = "TS plot of Wool Data")
 
 acf(ts_wool, lag.max = 36) #strong seasonal trend going on
-acf(as.numeric(ts_wool), lag.max = 36)
+acf(as.numeric(ts_wool), lag.max = 36, main = "ACF of Wool Data")
 acf(diff(ts_wool), lag.max =36)
 
 pacf(ts_wool)
@@ -37,8 +37,8 @@ summary(deterfit)
 # the plot of the residuals from the deterministic model still shows a temporal pattern
 # the ACF of the residuals also still shows a temporal pattern
 Residual<-rstudent(deterfit)
-ts.plot(Residual) # TS plot of the residuals
-acf(Residual, lag.max = 36) 
+ts.plot(Residual, main = "Residuals of the Deterministic Model") # TS plot of the residuals
+acf(Residual, lag.max = 36, main = "ACF of the Residuals of Deterministic Model") 
 #because there is still a trend going on the data is not deterministic
 
 #talking the first difference
