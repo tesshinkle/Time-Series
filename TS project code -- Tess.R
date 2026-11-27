@@ -1,6 +1,7 @@
 #Time Series Project code -- Tess
 require(tidyverse)
 require(TSA)
+require(bbmle)
 
 library(readr)
 basotho_wool <- read_csv("basotho_wool.csv")
@@ -72,4 +73,60 @@ shapiro.test(rstandard(woolarma)) #does not satisfy normality
 
 plot(woolarma,n1=c(2011,1),n.ahead=24,xlab='Year',type='o',ylab='CO2 Levels')
 #I don't know how I feel about this plot
+
+##Trying another approach----
+
+plot(ts_wool)
+acf(ts_wool, lag.max = 36)
+pacf(ts_wool, lag.max = 36)
+#A slowly decaying ACF could potentially use a difference.
+
+plot(log(ts_wool))
+
+monthplot(ts_wool)
+
+acf(as.numeric(log(ts_wool)), lag.max = 36)
+#The ACF of the log transformed data shows a seasonal trend at every 12 months and trails off
+pacf(as.numeric(log(ts_wool)), lag.max = 36)
+#The PACF cuts off, from this an AR model seems appropriate.
+
+#looking at the first difference
+plot(diff(log(ts_wool)))
+acf(as.numeric(diff(log(ts_wool))),lag.max = 36)
+pacf(as.numeric(diff(log(ts_wool))), lag.max = 36)
+#The ACF of the difference data appears to cut off while the PACF appears to trail off indicating an MA model
+eacf(as.numeric(diff(log(ts_wool))))
+
+#looking at the seasonal difference
+plot(diff(log(ts_wool), lag = 12))
+acf(as.numeric(diff(log(ts_wool), lag = 12)), lag.max = 36)
+pacf(as.numeric(diff(log(ts_wool), lag = 12)), lag.max = 36)
+#The ACF appears to trail off and the PACF appears to cut off indicating an AR model
+eacf(as.numeric(diff(log(ts_wool), lag = 12)))
+
+#looking at the differences combined
+plot(diff(diff(log(ts_wool)), lag = 12))
+acf(as.numeric(diff(diff(log(ts_wool)), lag = 12)), lag.max = 36)
+pacf(as.numeric(diff(diff(log(ts_wool)), lag = 12)), lag.max = 36)
+eacf(diff(diff(log(ts_wool)), lag = 12))
+
+#potential models
+woolmod1=arima(log(ts_wool),order=c(1,0,0),seasonal=list(order=c(0,1,1),period=12))
+woolmod1
+woolmod2=arima(log(ts_wool),order=c(1,0,0),seasonal=list(order=c(1,1,0), period=12))
+woolmod2
+woolmod3 = arima(log(ts_wool),order=c(1,0,1),seasonal=list(order=c(1,1,1), period=12))
+woolmod3
+woolmod4 = arima(log(ts_wool),order=c(0,1,1),seasonal=list(order=c(0,1,1), period=12))
+woolmod4
+woolmod5 = arima(log(ts_wool),order=c(1,1,0),seasonal=list(order=c(1,1,0),period=12))
+woolmod5 
+
+#AIC table of all models and Bella's preferred model ar1.110s, 
+#Bella's ar1.110s model is the same as woolmod2
+AICtab(woolmod1,woolmod2,woolmod3,woolmod4,woolmod5, ar1.110s, logLik = TRUE, delta = FALSE, base = TRUE)
+#From the AICtab, woolmod1 appears to be the best fit which is an ARIMA(1,0,0)x(0,1,1) 
+#and has an AIC of 600.78, the 600.78 is pulled from the model summary itself since the 
+#AICtab has a slightly different AIC but I'm not too concerned
+
 
