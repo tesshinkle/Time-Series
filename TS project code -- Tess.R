@@ -130,3 +130,25 @@ AICtab(woolmod1,woolmod2,woolmod3,woolmod4,woolmod5, ar1.110s, logLik = TRUE, de
 #AICtab has a slightly different AIC but I'm not too concerned
 
 
+plot(window(rstandard(woolmod1),start=c(2011,1)),
+     ylab='Standardized Residuals',type='o')
+abline(h=0)
+
+tsdiag(woolmod1,gof.lag=15,omit.initial=F)
+#There are no surviving correlations in the ACF of the residuals, which is what we want. 
+#The p-values for th Ljung-Box test are all greater than 0.05 which is also what we want.
+#Overall this is a good model so far
+shapiro.test(rstandard(woolmod1))
+qqnorm(rstandard(woolmod1))
+hist(rstandard(woolmod1))
+#the data fails to satisfy normality assumption
+
+plot(woolmod1,n1=c(2011,1),n.ahead=24,xlab='Year',type='o',ylab='Net Weight of Wool')
+plot(woolmod1,n1=c(2020,1),n.ahead=24,xlab='Year',type='o',ylab='Net Weight of Wool')
+
+
+woolmod1.pr<-predict(woolmod1,n.ahead=12) # Forecasting TS at 12 future time points
+forecast=woolmod1.pr$pred;se=woolmod1.pr$se
+l<-forecast-1.96*se
+u<-forecast+1.96*se
+data.frame(forecast,se,l,u)
