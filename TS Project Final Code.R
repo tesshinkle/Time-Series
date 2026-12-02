@@ -1,6 +1,7 @@
 require(tidyverse)
 require(TSA)
 require(bbmle)
+require(gt)
 
 library(readr)
 
