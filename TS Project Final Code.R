@@ -29,6 +29,7 @@ month.=season(ts_wool)# period added to improve table display
 deterfit<-lm(ts_wool~month.-1+time(ts_wool))
 summary(deterfit)
 Residual<-rstudent(deterfit)
+par(mfrow = c(1,2))
 ts.plot(Residual, main = "Residuals of the Deterministic Model") # TS plot of the residuals
 acf(Residual, lag.max = 36, main = "ACF of the Residuals of Deterministic Model") 
 
