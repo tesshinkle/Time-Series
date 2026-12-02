@@ -18,8 +18,16 @@ ts_wool = ts(basotho_wool$total_wgt,
   start = c(basotho_wool$ref_year[1], basotho_wool$ref_month[1]),
   frequency = 12)
 
+basotho_woolred = basotho_wool |>
+  filter(ref_year >= 2013)
+
+ts_woolred = ts(basotho_woolred$total_wgt,
+                start = c(basotho_wool$ref_year[1], basotho_wool$ref_month[1]),
+                frequency = 12)
+
 par(mfrow=c(1,1))
 ts.plot(ts_wool)
+ts.plot(ts_woolred)
 #Appears to have an upward trend along with the seasonal trend. 
 #Cannot tell much about the variance from this plot.
 acf(as.numeric(ts_wool),lag.max=36) 
@@ -108,6 +116,17 @@ ar1.110s
 ar1.100s=arima(log(ts_wool),order=c(1,0,0),seasonal=list(order=c(1,0,0),period=12))
 ar1.100s
 
+## Fitting ARIMA(1,0,0)*(1,1,1)12 model
+ar1.111s=arima(log(ts_wool),order=c(1,0,0),seasonal=list(order=c(1,1,1),period=12))
+ar1.111s
+
+## Fitting ARIMA(1,0,0)*(0,1,1)12 model
+ar1.011s=arima(log(ts_wool),order=c(1,0,0),seasonal=list(order=c(0,1,1),period=12))
+ar1.011s
+
+Rar1.011s=arima(log(ts_woolred),order=c(1,0,0),seasonal=list(order=c(0,1,1),period=12))
+Rar1.011s
+
 AIC(ar1.010s);BIC(ar1.010s)
 AIC(ar1.110s);BIC(ar1.110s)
 AIC(ar1.100s);BIC(ar1.100s)
@@ -121,6 +140,7 @@ abline(h=0)
 #those look weird to me
 
 tsdiag(ar1.110s,gof.lag=15,omit.initial=F)
+qqnorm(rstandard(ar1.110s))
 shapiro.test(rstandard(ar1.110s))
 
 plot(ar1.110s,n1=c(2010,1),n.ahead=24,xlab='Year',type='o') #full graph
@@ -130,3 +150,5 @@ plot(ar1.110s,n1=c(2020,1),n.ahead=24,xlab='Year',type='o') #reduced graph
 #to more-so make since to y'all than to Pathak
 #But I think this is the right approach, maybe
 
+qqnorm(rstandard(Rar1.011s))
+shapiro.test(rstandard(Rar1.011s))
