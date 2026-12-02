@@ -98,9 +98,19 @@ pacf(as.numeric(diff(log(ts_wool))), lag.max = 36)
 eacf(as.numeric(diff(log(ts_wool))))
 
 #looking at the seasonal difference
-plot(diff(log(ts_wool), lag = 12))
-acf(as.numeric(diff(log(ts_wool), lag = 12)), lag.max = 36)
-pacf(as.numeric(diff(log(ts_wool), lag = 12)), lag.max = 36)
+plot(diff(ts_wool, lag = 12), main = "TS plot of Seasonal Difference")
+
+par(mfrow = c(1,2))
+acf(as.numeric(diff(ts_wool, lag = 12)), lag.max = 36, main = " ")
+pacf(as.numeric(diff(ts_wool, lag = 12)), lag.max = 36, main = " ")
+par(mfrow = c(1,1))
+
+#looking at the log transform
+plot(diff(log(ts_wool), lag = 12), main = "TS plot of Seasonal Difference with Log Transform")
+par(mfrow = c(1,2))
+acf(as.numeric(diff(log(ts_wool), lag = 12)), lag.max = 36, main = " ")
+pacf(as.numeric(diff(log(ts_wool), lag = 12)), lag.max = 36, main = " ")
+par(mfrow = c(1,1))
 #The ACF appears to trail off and the PACF appears to cut off indicating an AR model
 eacf(as.numeric(diff(log(ts_wool), lag = 12)))
 
@@ -111,9 +121,9 @@ pacf(as.numeric(diff(diff(log(ts_wool)), lag = 12)), lag.max = 36)
 eacf(diff(diff(log(ts_wool)), lag = 12))
 
 #potential models
-woolmod1=arima(log(ts_wool),order=c(1,0,0),seasonal=list(order=c(0,1,1),period=12))
+woolmod1 = arima(log(ts_wool),order=c(1,0,0),seasonal=list(order=c(0,1,1),period=12)) 
 woolmod1
-woolmod2=arima(log(ts_wool),order=c(1,0,0),seasonal=list(order=c(1,1,0), period=12))
+woolmod2 = arima(log(ts_wool),order=c(1,0,0),seasonal=list(order=c(1,1,0), period=12))
 woolmod2
 woolmod3 = arima(log(ts_wool),order=c(1,0,1),seasonal=list(order=c(1,1,1), period=12))
 woolmod3
@@ -121,14 +131,18 @@ woolmod4 = arima(log(ts_wool),order=c(0,1,1),seasonal=list(order=c(0,1,1), perio
 woolmod4
 woolmod5 = arima(log(ts_wool),order=c(1,1,0),seasonal=list(order=c(1,1,0),period=12))
 woolmod5 
+woolmod6 = arima(log(ts_wool),order=c(1,1,1),seasonal=list(order=c(1,1,1),period=12))
+woolmod6 
 
 #AIC table of all models and Bella's preferred model ar1.110s, 
 #Bella's ar1.110s model is the same as woolmod2
-AICtab(woolmod1,woolmod2,woolmod3,woolmod4,woolmod5, ar1.110s, logLik = TRUE, delta = FALSE, base = TRUE)
+AICtab(woolmod1,woolmod2,woolmod3,woolmod4,woolmod5,woolmod6, ar1.110s, delta = TRUE, base = TRUE)
 #From the AICtab, woolmod1 appears to be the best fit which is an ARIMA(1,0,0)x(0,1,1) 
 #and has an AIC of 600.78, the 600.78 is pulled from the model summary itself since the 
 #AICtab has a slightly different AIC but I'm not too concerned
 
+
+AICtab(woolmod1, woolmod2, woolmod3, delta = TRUE, base = TRUE)
 
 plot(window(rstandard(woolmod1),start=c(2011,1)),
      ylab='Standardized Residuals',type='o')
@@ -143,6 +157,9 @@ qqnorm(rstandard(woolmod1))
 hist(rstandard(woolmod1))
 #the data fails to satisfy normality assumption
 
+shapiro.test(rstandard(woolmod2))
+shapiro.test(rstandard(woolmod3))
+
 plot(woolmod1,n1=c(2011,1),n.ahead=24,xlab='Year',type='o',ylab='Net Weight of Wool')
 plot(woolmod1,n1=c(2020,1),n.ahead=24,xlab='Year',type='o',ylab='Net Weight of Wool')
 
@@ -151,4 +168,5 @@ woolmod1.pr<-predict(woolmod1,n.ahead=12) # Forecasting TS at 12 future time poi
 forecast=woolmod1.pr$pred;se=woolmod1.pr$se
 l<-forecast-1.96*se
 u<-forecast+1.96*se
-data.frame(forecast,se,l,u)
+data.frame(forecast,se,l,u) |>
+  gt()
