@@ -60,7 +60,8 @@ woolmod3 = arima(log(ts_wool),order=c(1,0,1),seasonal=list(order=c(1,1,1), perio
 woolmod3
 
 #comparing models
-AICtab(woolmod1, woolmod2, woolmod3, delta = TRUE, base = TRUE)
+AICtab(woolmod1, woolmod2, woolmod3, delta = TRUE, 
+       base = TRUE);BICtab(woolmod1, woolmod2, woolmod3, delta = TRUE, base = TRUE)
 
 #checking assumption/diagnostics
 plot(window(rstandard(woolmod1),start=c(2011,1)),
